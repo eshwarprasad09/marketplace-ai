@@ -1,10 +1,10 @@
-from marketplace_agent.knowledge_search import general_knowledge
+from marketplace_agent.knowledge_search import marketplace_knowlege
 
 # Ask a question about the Qdrant documentation.
 query = "How does Qdrant perform vector similarity search?"
 
 # Retrieve relevant document chunks.
-response = general_knowledge(query)
+response = marketplace_knowlege(query)
 
 # Print the results.
 print("Query:", response["query"])

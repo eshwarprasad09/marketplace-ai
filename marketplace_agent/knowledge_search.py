@@ -9,7 +9,7 @@ COLLECTION_NAME = "marketplace_knowledge"
 embedding_service = EmbeddingService()
 
 
-def general_knowledge(query: str) -> dict:
+def marketplace_knowlege(query: str) -> dict:
 
     # Step 1: Convert the user's question into an embedding.
     query_vector = embedding_service.generate_query_embedding(query)

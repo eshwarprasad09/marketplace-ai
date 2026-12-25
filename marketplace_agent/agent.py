@@ -10,7 +10,7 @@ from google.adk.apps.app import App
 from google.adk.agents.context_cache_config import (
     ContextCacheConfig
 )
-from marketplace_agent.knowledge_search import general_knowledge
+from marketplace_agent.knowledge_search import marketplace_knowlege
 
 
 # --------------------------------------------------
@@ -59,7 +59,7 @@ general_agent = Agent(
     description="Handles general questions.",
     instruction="""
     You are a general assistant who serves queries which are not served for other agents.""",
-    tools=[general_knowledge]
+    tools=[marketplace_knowlege]
 )
 
 
@@ -155,7 +155,7 @@ root_agent = Agent(
     #     # order_agent
     #     # research_agent
     # ]
-    tools=[general_knowledge]
+    tools=[marketplace_knowlege]
 )
 
 # ============================================================
