@@ -11,6 +11,15 @@ from google.adk.agents.context_cache_config import (
     ContextCacheConfig
 )
 from marketplace_agent.knowledge_search import marketplace_knowlege
+import sys
+from pathlib import Path
+
+from mcp import StdioServerParameters
+
+from google.adk.tools.mcp_tool import McpToolset
+from google.adk.tools.mcp_tool.mcp_session_manager import (
+    StdioConnectionParams,
+)
 
 
 # --------------------------------------------------
@@ -133,29 +142,61 @@ nvidia_model = LiteLlm(
     max_completion_tokens=4096,
 )
 
+# Step 1: Locate the MCP server script
+MCP_SERVER_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "mcp_servers"
+    / "marketplace_server.py"
+)
+
+
+# Step 2: Configure how ADK starts the MCP server
+server_params = StdioServerParameters(
+    command=sys.executable,
+    args=[str(MCP_SERVER_PATH)],
+)
+
+
+# Step 3: Create an ADK MCP toolset
+marketplace_mcp_toolset = McpToolset(
+
+    # Configure STDIO connection
+    connection_params=StdioConnectionParams(
+        server_params=server_params,
+    ),
+
+    # Expose only the product retrieval tool
+    tool_filter=[
+        "get_all_products",
+        "update_product"
+    ],
+)
 
 root_agent = Agent(
+
     name="root_agent",
+
     model=nvidia_model,
-    # description="Main marketplace assistant.",
-    # instruction="""
-    # You are the main marketplace assistant.
-    #
-    # Delegate product questions to product_agent.
-    # Delegate store questions to store_agent.
-    # Delegate order questions to order_agent.
-    # Delegate technical research to research_agent.
-    #
-    # Combine the results into a clear response.
-    # """,
-    # sub_agents=[
-    #     product_agent,
-    #     general_agent
-    #     # store_agent,
-    #     # order_agent
-    #     # research_agent
-    # ]
-    tools=[marketplace_knowlege]
+
+    description="Marketplace AI assistant.",
+
+    instruction="""
+    You are a helpful marketplace assistant.
+
+    PRODUCT OPERATIONS:
+
+    1. Use get_all_products to retrieve the live product catalog.
+    2. Use update_product to update an existing product.
+    3. Never invent product IDs, names, descriptions, or prices.
+    4. Before updating a product, retrieve its details if necessary.
+    5. Never claim an update succeeded unless the MCP tool returns SUCCESS.
+    6. Ask the user for confirmation before making any product updates.
+    """,
+
+    tools=[
+        marketplace_knowlege,
+        marketplace_mcp_toolset,
+    ],
 )
 
 # ============================================================
