@@ -1,3 +1,5 @@
+import os
+
 from google.adk.agents import Agent
 from google.adk.models.google_llm import Gemini
 from google.adk.models.lite_llm import LiteLlm
@@ -110,31 +112,50 @@ order_agent = Agent(
 #     """
 # )
 
+nvidia_model = LiteLlm(
 
-# --------------------------------------------------
-# 6. Create Root Agent using Gemini
-# --------------------------------------------------
+    # LiteLLM provider prefix + NVIDIA model identifier
+    model=(
+        "nvidia_nim/"
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+    ),
+
+    # Explicit NVIDIA hosted inference endpoint
+    api_base="https://integrate.api.nvidia.com/v1",
+
+    # Read API key securely from environment
+    api_key=os.environ["NVIDIA_API_KEY"],
+
+    temperature=0.6,
+    top_p=0.95,
+
+    # Start with a smaller generation limit
+    max_completion_tokens=4096,
+)
+
 
 root_agent = Agent(
     name="root_agent",
-    model=gemini_model,
-    description="Main marketplace assistant.",
-    instruction="""
-    You are the main marketplace assistant.
-
-    Delegate product questions to product_agent.
-    Delegate store questions to store_agent.
-    Delegate order questions to order_agent.
-    Delegate technical research to research_agent.
-
-    Combine the results into a clear response.
-    """,
-    sub_agents=[
-        product_agent,
-        # store_agent,
-        # order_agent
-        # research_agent
-    ]
+    model=nvidia_model,
+    # description="Main marketplace assistant.",
+    # instruction="""
+    # You are the main marketplace assistant.
+    #
+    # Delegate product questions to product_agent.
+    # Delegate store questions to store_agent.
+    # Delegate order questions to order_agent.
+    # Delegate technical research to research_agent.
+    #
+    # Combine the results into a clear response.
+    # """,
+    # sub_agents=[
+    #     product_agent,
+    #     general_agent
+    #     # store_agent,
+    #     # order_agent
+    #     # research_agent
+    # ]
+    tools=[general_knowledge]
 )
 
 # ============================================================
