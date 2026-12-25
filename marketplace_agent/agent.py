@@ -8,7 +8,7 @@ from google.adk.apps.app import App
 from google.adk.agents.context_cache_config import (
     ContextCacheConfig
 )
-from marketplace_agent.knowledge_search import search_knowledge
+from marketplace_agent.knowledge_search import general_knowledge
 
 
 # --------------------------------------------------
@@ -49,7 +49,15 @@ ollama_model = LiteLlm(
 product_agent = Agent(
     name="product_agent",
     model=gemini_model,
-    tools=[search_knowledge]
+)
+
+general_agent = Agent(
+    name="general_agent",
+    model=gemini_model,
+    description="Handles general questions.",
+    instruction="""
+    You are a general assistant who serves queries which are not served for other agents.""",
+    tools=[general_knowledge]
 )
 
 
