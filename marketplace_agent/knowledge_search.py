@@ -19,14 +19,6 @@ def search_knowledge(query: str, user_id: str) -> dict:
         collection_name=COLLECTION_NAME,
         using="dense",
         query=query_vector,
-        query_filter=models.Filter(
-            must=[
-                models.FieldCondition(
-                    key="user_id",
-                    match=models.MatchValue(value=user_id)
-                )
-            ]
-        ),
         limit=5,
         with_payload=True
     )

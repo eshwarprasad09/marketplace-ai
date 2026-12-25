@@ -17,7 +17,7 @@ from marketplace_agent.knowledge_search import search_knowledge
 
 # Native Google Gemini model.
 gemini_model = Gemini(
-    model="gemini-flash-latest"
+    model="gemini-helium"
 )
 
 # OpenAI model through LiteLLM.
@@ -48,14 +48,7 @@ ollama_model = LiteLlm(
 
 product_agent = Agent(
     name="product_agent",
-    model=openai_model,
-    description="Handles product-related questions.",
-    instruction="""
-    You are a product specialist.
-
-    Use search_knowledge for relevant knowledge-base questions.
-    Never invent product information.
-    """,
+    model=gemini_model,
     tools=[search_knowledge]
 )
 
@@ -130,8 +123,8 @@ root_agent = Agent(
     """,
     sub_agents=[
         product_agent,
-        store_agent,
-        order_agent
+        # store_agent,
+        # order_agent
         # research_agent
     ]
 )
