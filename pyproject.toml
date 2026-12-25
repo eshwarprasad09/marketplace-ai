@@ -8,10 +8,14 @@ authors = [
 ]
 requires-python = ">=3.13.7"
 dependencies = [
+    "fastapi>=0.168.4",
     "google-adk[extensions]>=2.17.1",
     "mcp>=2.4.1",
+    "pymupdf>=2.3",
+    "python-multipart>=0.0.37",
     "qdrant-client>=1.21.0",
     "sentence-transformers>=6.3.0",
+    "uvicorn>=0.58.0",
 ]
 
 [project.scripts]

@@ -1,25 +1,38 @@
-
 from sentence_transformers import SentenceTransformer
 
 
 class EmbeddingService:
 
     def __init__(self):
-        # Load the same embedding model used by the Qdrant dataset.
+
+        # Load the embedding model once.
+        # This model generates 384-dimensional vectors.
         self.model = SentenceTransformer(
             "intfloat/multilingual-e5-small"
         )
 
     def generate_query_embedding(self, query: str) -> list[float]:
 
-        # E5 models use the query prefix for search queries.
-        query = f"query: {query}"
+        # Prefix user questions with query: for E5.
+        text = f"query: {query}"
 
-        # Convert the query into a normalized 384-dimensional vector.
+        # Generate a normalized embedding.
         embedding = self.model.encode(
-            query,
+            text,
             normalize_embeddings=True
         )
 
-        # Convert NumPy output into a regular Python list.
+        return embedding.tolist()
+
+    def generate_document_embedding(self, text: str) -> list[float]:
+
+        # Prefix document content with passage: for E5.
+        document = f"passage: {text}"
+
+        # Generate a normalized embedding.
+        embedding = self.model.encode(
+            document,
+            normalize_embeddings=True
+        )
+
         return embedding.tolist()

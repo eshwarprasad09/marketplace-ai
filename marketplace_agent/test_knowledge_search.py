@@ -1,4 +1,3 @@
-
 from marketplace_agent.knowledge_search import search_knowledge
 
 # Ask a question about the Qdrant documentation.

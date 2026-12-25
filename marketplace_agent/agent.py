@@ -1,29 +1,131 @@
 from google.adk.agents import Agent
+from google.adk.models.google_llm import Gemini
 from google.adk.models.lite_llm import LiteLlm
+
 from marketplace_agent.knowledge_search import search_knowledge
 
-# Create the marketplace agent using our local Ollama model.
-root_agent = Agent(
-    model=LiteLlm(
-        model="ollama_chat/qwen3:4b",
-        api_base="http://localhost:11434",
-    ),
-    name="root_agent",
-    description="A helpful marketplace assistant.",
 
+# --------------------------------------------------
+# 1. Initialize different model providers
+# --------------------------------------------------
+
+# Native Google Gemini model.
+gemini_model = Gemini(
+    model="gemini-flash-latest"
+)
+
+# OpenAI model through LiteLLM.
+openai_model = LiteLlm(
+    model="openai/gpt-4o"
+)
+
+# Claude model through LiteLLM.
+claude_model = LiteLlm(
+    model="anthropic/claude-sonnet-4-5"
+)
+
+# DeepSeek model through LiteLLM.
+deepseek_model = LiteLlm(
+    model="deepseek/deepseek-chat"
+)
+
+# Ollama local model through LiteLLM.
+ollama_model = LiteLlm(
+    model="ollama_chat/qwen3:4b",
+    api_base="http://localhost:11434"
+)
+
+
+# --------------------------------------------------
+# 2. Create Product Agent using OpenAI
+# --------------------------------------------------
+
+product_agent = Agent(
+    name="product_agent",
+    model=openai_model,
+    description="Handles product-related questions.",
     instruction="""
-    You are a helpful AI assistant for a local marketplace.
+    You are a product specialist.
 
-    You have access to a knowledge search tool.
-
-    When the user asks questions about technical documentation
-    or information stored in the knowledge base, use
-    search_knowledge to retrieve relevant information.
-
-    Base your answers on the retrieved information.
-    Do not invent facts that are not present in the results.
+    Use search_knowledge for relevant knowledge-base questions.
+    Never invent product information.
     """,
+    tools=[search_knowledge]
+)
 
-    # Register the Python function as an ADK tool.
-    tools=[search_knowledge],
+
+# --------------------------------------------------
+# 3. Create Store Agent using Claude
+# --------------------------------------------------
+
+store_agent = Agent(
+    name="store_agent",
+    model=claude_model,
+    description="Handles store-related questions.",
+    instruction="""
+    You are a store specialist.
+
+    Handle store information and store-related questions.
+    Never invent store information.
+    """
+)
+
+
+# --------------------------------------------------
+# 4. Create Order Agent using DeepSeek
+# --------------------------------------------------
+
+order_agent = Agent(
+    name="order_agent",
+    model=deepseek_model,
+    description="Handles order and delivery questions.",
+    instruction="""
+    You are an order specialist.
+
+    Handle order and delivery questions.
+    Never invent order status.
+    """
+)
+
+
+# --------------------------------------------------
+# 5. Create Research Agent using Ollama
+# --------------------------------------------------
+
+# research_agent = Agent(
+#     name="research_agent",
+#     model=ollama_model,
+#     description="Handles local research and technical experiments.",
+#     instruction="""
+#     You are a research assistant.
+#
+#     Help with technical research and explain concepts clearly.
+#     """
+# )
+
+
+# --------------------------------------------------
+# 6. Create Root Agent using Gemini
+# --------------------------------------------------
+
+root_agent = Agent(
+    name="root_agent",
+    model=gemini_model,
+    description="Main marketplace assistant.",
+    instruction="""
+    You are the main marketplace assistant.
+
+    Delegate product questions to product_agent.
+    Delegate store questions to store_agent.
+    Delegate order questions to order_agent.
+    Delegate technical research to research_agent.
+
+    Combine the results into a clear response.
+    """,
+    sub_agents=[
+        product_agent,
+        store_agent,
+        order_agent
+        # research_agent
+    ]
 )
