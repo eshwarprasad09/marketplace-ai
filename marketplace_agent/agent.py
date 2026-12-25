@@ -1,7 +1,13 @@
 from google.adk.agents import Agent
 from google.adk.models.google_llm import Gemini
 from google.adk.models.lite_llm import LiteLlm
+# ADK application wrapper
+from google.adk.apps.app import App
 
+# ADK context caching configuration
+from google.adk.agents.context_cache_config import (
+    ContextCacheConfig
+)
 from marketplace_agent.knowledge_search import search_knowledge
 
 
@@ -128,4 +134,30 @@ root_agent = Agent(
         order_agent
         # research_agent
     ]
+)
+
+# ============================================================
+# CREATE ADK APPLICATION WITH CONTEXT CACHING
+# ============================================================
+
+app = App(
+
+    # Keep this consistent with your ADK application name
+    name="marketplace_agent",
+
+    # Register the root agent and its entire agent hierarchy
+    root_agent=root_agent,
+
+    # Configure context caching for the application
+    context_cache_config=ContextCacheConfig(
+
+        # Minimum prompt size before attempting caching
+        min_tokens=2048,
+
+        # Cache lifetime: 10 minutes
+        ttl_seconds=600,
+
+        # Refresh after the configured number of uses
+        cache_intervals=5
+    )
 )
